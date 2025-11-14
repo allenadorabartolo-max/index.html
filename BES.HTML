@@ -1,0 +1,758 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <title>Freelance Dashboard</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <style>
+    :root {
+      --primary: #14a800;
+      --primary-soft: #e3ffe3;
+      --bg: #f5f7fa;
+      --text: #111827;
+      --muted: #6b7280;
+      --border: #e5e7eb;
+      --card-bg: #ffffff;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+    }
+
+    body {
+      background: var(--bg);
+      color: var(--text);
+      min-height: 100vh;
+    }
+
+    .hidden {
+      display: none !important;
+    }
+
+    /* LOGIN LAYOUT */
+    .auth-wrapper {
+      min-height: 100vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 24px;
+    }
+
+    .auth-card {
+      background: var(--card-bg);
+      border-radius: 16px;
+      padding: 32px;
+      max-width: 400px;
+      width: 100%;
+      box-shadow: 0 18px 40px rgba(15, 23, 42, 0.12);
+      border: 1px solid var(--border);
+    }
+
+    .auth-logo {
+      display: flex;
+      align-items: center;
+      margin-bottom: 24px;
+      gap: 8px;
+    }
+
+    .auth-logo-icon {
+      width: 32px;
+      height: 32px;
+      border-radius: 999px;
+      background: var(--primary-soft);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-weight: 700;
+      color: var(--primary);
+    }
+
+    .auth-logo-text {
+      font-weight: 700;
+      font-size: 20px;
+    }
+
+    .auth-title {
+      font-size: 22px;
+      font-weight: 600;
+      margin-bottom: 4px;
+    }
+
+    .auth-subtitle {
+      font-size: 14px;
+      color: var(--muted);
+      margin-bottom: 24px;
+    }
+
+    .field {
+      margin-bottom: 16px;
+    }
+
+    .field label {
+      display: block;
+      font-size: 14px;
+      margin-bottom: 6px;
+      color: var(--muted);
+    }
+
+    .field input {
+      width: 100%;
+      padding: 10px 12px;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      outline: none;
+      font-size: 14px;
+      transition: border 0.15s, box-shadow 0.15s;
+      background: #f9fafb;
+    }
+
+    .field input:focus {
+      border-color: var(--primary);
+      box-shadow: 0 0 0 1px rgba(20, 168, 0, 0.18);
+      background: #ffffff;
+    }
+
+    .form-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 12px;
+      color: var(--muted);
+      margin-bottom: 18px;
+    }
+
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      padding: 10px 14px;
+      border-radius: 999px;
+      border: none;
+      cursor: pointer;
+      font-size: 14px;
+      font-weight: 500;
+    }
+
+    .btn-primary {
+      background: var(--primary);
+      color: #ffffff;
+      width: 100%;
+    }
+
+    .btn-primary:hover {
+      filter: brightness(0.95);
+    }
+
+    .auth-footer-text {
+      margin-top: 18px;
+      font-size: 12px;
+      color: var(--muted);
+      text-align: center;
+    }
+
+    .auth-footer-text span {
+      color: var(--primary);
+      cursor: pointer;
+    }
+
+    /* DASHBOARD LAYOUT */
+    .app {
+      min-height: 100vh;
+      display: flex;
+    }
+
+    .sidebar {
+      width: 240px;
+      background: #020617;
+      color: #e5e7eb;
+      padding: 20px 16px;
+      display: flex;
+      flex-direction: column;
+      gap: 24px;
+    }
+
+    .sidebar-title {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .sidebar-logo {
+      width: 28px;
+      height: 28px;
+      border-radius: 999px;
+      background: var(--primary);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 16px;
+      font-weight: 700;
+      color: #022c22;
+    }
+
+    .sidebar-brand {
+      font-weight: 700;
+    }
+
+    .sidebar-section-title {
+      font-size: 11px;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      color: #6b7280;
+      margin-bottom: 8px;
+    }
+
+    .sidebar-nav {
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+
+    .sidebar-link {
+      padding: 8px 10px;
+      border-radius: 999px;
+      font-size: 13px;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      cursor: pointer;
+      color: #e5e7eb;
+      border: 1px solid transparent;
+    }
+
+    .sidebar-link span.icon {
+      font-size: 14px;
+    }
+
+    .sidebar-link.active {
+      background: #020617;
+      border-color: rgba(148, 163, 184, 0.5);
+    }
+
+    .sidebar-link:hover {
+      background: rgba(15, 23, 42, 0.9);
+    }
+
+    .sidebar-bottom {
+      margin-top: auto;
+      font-size: 12px;
+      color: #6b7280;
+    }
+
+    /* MAIN AREA */
+    .main {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      padding: 16px 20px;
+      gap: 16px;
+    }
+
+    .topbar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+    }
+
+    .topbar-left {
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+
+    .topbar-title {
+      font-size: 20px;
+      font-weight: 600;
+    }
+
+    .topbar-subtitle {
+      font-size: 13px;
+      color: var(--muted);
+    }
+
+    .topbar-right {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .search {
+      position: relative;
+    }
+
+    .search input {
+      padding: 8px 28px 8px 10px;
+      border-radius: 999px;
+      border: 1px solid var(--border);
+      font-size: 13px;
+      outline: none;
+      background: #f9fafb;
+    }
+
+    .search-icon {
+      position: absolute;
+      right: 8px;
+      top: 50%;
+      transform: translateY(-50%);
+      font-size: 13px;
+      color: var(--muted);
+    }
+
+    .profile-pill {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      padding: 4px 8px 4px 4px;
+      border-radius: 999px;
+      border: 1px solid var(--border);
+      background: var(--card-bg);
+      cursor: pointer;
+      font-size: 13px;
+    }
+
+    .avatar {
+      width: 26px;
+      height: 26px;
+      border-radius: 999px;
+      background: var(--primary-soft);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--primary);
+    }
+
+    .profile-name {
+      font-weight: 500;
+    }
+
+    .logout-btn {
+      border: none;
+      background: transparent;
+      font-size: 12px;
+      color: var(--muted);
+      cursor: pointer;
+      padding: 4px 6px;
+    }
+
+    /* CONTENT GRID */
+    .content {
+      display: grid;
+      grid-template-columns: 2.2fr 1.2fr;
+      gap: 16px;
+      align-items: flex-start;
+    }
+
+    .card {
+      background: var(--card-bg);
+      border-radius: 14px;
+      padding: 16px;
+      border: 1px solid var(--border);
+      box-shadow: 0 10px 24px rgba(15, 23, 42, 0.06);
+    }
+
+    .card-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 10px;
+    }
+
+    .card-title {
+      font-size: 15px;
+      font-weight: 600;
+    }
+
+    .card-subtitle {
+      font-size: 12px;
+      color: var(--muted);
+    }
+
+    .tag-pill {
+      padding: 4px 8px;
+      border-radius: 999px;
+      font-size: 11px;
+      background: var(--primary-soft);
+      color: var(--primary);
+      font-weight: 500;
+    }
+
+    /* JOB LIST */
+    .jobs {
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .job {
+      border-radius: 12px;
+      border: 1px solid var(--border);
+      padding: 10px 10px 10px 12px;
+      transition: box-shadow 0.15s, transform 0.15s, border 0.15s;
+      cursor: pointer;
+    }
+
+    .job:hover {
+      box-shadow: 0 12px 24px rgba(15, 23, 42, 0.08);
+      transform: translateY(-1px);
+      border-color: rgba(148, 163, 184, 0.8);
+    }
+
+    .job-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      margin-bottom: 6px;
+    }
+
+    .job-title {
+      font-size: 14px;
+      font-weight: 600;
+    }
+
+    .job-rate {
+      font-size: 13px;
+      font-weight: 500;
+      color: var(--primary);
+    }
+
+    .job-body {
+      font-size: 12px;
+      color: var(--muted);
+      margin-bottom: 6px;
+    }
+
+    .job-meta {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 11px;
+      color: var(--muted);
+    }
+
+    .job-tags {
+      display: flex;
+      gap: 6px;
+      flex-wrap: wrap;
+    }
+
+    .job-tag {
+      padding: 3px 7px;
+      border-radius: 999px;
+      border: 1px solid var(--border);
+      background: #f9fafb;
+    }
+
+    /* RIGHT COLUMN */
+    .stat-row {
+      display: flex;
+      justify-content: space-between;
+      font-size: 13px;
+      margin-bottom: 8px;
+    }
+
+    .stat-label {
+      color: var(--muted);
+    }
+
+    .stat-value {
+      font-weight: 600;
+    }
+
+    .progress-bar {
+      height: 7px;
+      border-radius: 999px;
+      background: #e5e7eb;
+      overflow: hidden;
+      margin-top: 6px;
+      margin-bottom: 14px;
+    }
+
+    .progress-bar-inner {
+      height: 100%;
+      width: 72%;
+      background: var(--primary);
+    }
+
+    .small-list {
+      list-style: none;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      font-size: 12px;
+      color: var(--muted);
+      margin-top: 6px;
+    }
+
+    .small-list li::before {
+      content: "• ";
+      color: var(--primary);
+    }
+
+    @media (max-width: 900px) {
+      .app {
+        flex-direction: column;
+      }
+
+      .sidebar {
+        width: 100%;
+        flex-direction: row;
+        align-items: center;
+        overflow-x: auto;
+      }
+
+      .sidebar-section-title,
+      .sidebar-bottom {
+        display: none;
+      }
+
+      .sidebar-nav {
+        flex-direction: row;
+      }
+
+      .content {
+        grid-template-columns: 1fr;
+      }
+    }
+  </style>
+</head>
+<body>
+  <!-- LOGIN VIEW -->
+  <div class="auth-wrapper" id="auth">
+    <div class="auth-card">
+      <div class="auth-logo">
+        <div class="auth-logo-icon">F</div>
+        <div class="auth-logo-text">FreelanceHub</div>
+      </div>
+
+      <div class="auth-title">Log in to your account</div>
+      <div class="auth-subtitle">Find work that fits your skills.</div>
+
+      <form id="loginForm">
+        <div class="field">
+          <label for="email">Email</label>
+          <input id="email" type="email" placeholder="you@example.com" required />
+        </div>
+
+        <div class="field">
+          <label for="password">Password</label>
+          <input id="password" type="password" placeholder="••••••••" required />
+        </div>
+
+        <div class="form-row">
+          <span>Use any email and password to demo.</span>
+        </div>
+
+        <button type="submit" class="btn btn-primary">Continue</button>
+      </form>
+
+      <div class="auth-footer-text">
+        New here? <span>Create an account</span>
+      </div>
+    </div>
+  </div>
+
+  <!-- DASHBOARD VIEW -->
+  <div class="app hidden" id="dashboard">
+    <aside class="sidebar">
+      <div>
+        <div class="sidebar-title">
+          <div class="sidebar-logo">F</div>
+          <div class="sidebar-brand">FreelanceHub</div>
+        </div>
+      </div>
+
+      <div>
+        <div class="sidebar-section-title">Main</div>
+        <div class="sidebar-nav">
+          <div class="sidebar-link active">
+            <span class="icon">🏠</span>
+            <span>Find Work</span>
+          </div>
+          <div class="sidebar-link">
+            <span class="icon">📁</span>
+            <span>My Jobs</span>
+          </div>
+          <div class="sidebar-link">
+            <span class="icon">💬</span>
+            <span>Messages</span>
+          </div>
+          <div class="sidebar-link">
+            <span class="icon">💳</span>
+            <span>Reports</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="sidebar-bottom">
+        © 2025 FreelanceHub
+      </div>
+    </aside>
+
+    <main class="main">
+      <header class="topbar">
+        <div class="topbar-left">
+          <div class="topbar-title">Welcome back, <span id="userName">Freelancer</span></div>
+          <div class="topbar-subtitle">Here are some jobs picked for your skills.</div>
+        </div>
+
+        <div class="topbar-right">
+          <div class="search">
+            <input type="text" placeholder="Search jobs" />
+            <span class="search-icon">🔍</span>
+          </div>
+          <div class="profile-pill">
+            <div class="avatar" id="avatarInitial">F</div>
+            <div class="profile-name" id="profileName">Freelancer</div>
+            <button class="logout-btn" type="button" id="logoutBtn">Log out</button>
+          </div>
+        </div>
+      </header>
+
+      <section class="content">
+        <!-- LEFT: JOB FEED -->
+        <div class="card">
+          <div class="card-header">
+            <div>
+              <div class="card-title">Best matches</div>
+              <div class="card-subtitle">Jobs based on your profile and activity</div>
+            </div>
+            <span class="tag-pill">Up to 10 new today</span>
+          </div>
+
+          <div class="jobs">
+            <article class="job">
+              <div class="job-header">
+                <div class="job-title">Front-end developer for landing page redesign</div>
+                <div class="job-rate">$35–$50/hr</div>
+              </div>
+              <div class="job-body">
+                We are looking for a front-end developer proficient in React and Tailwind
+                to redesign our marketing landing page with a modern, minimal look.
+              </div>
+              <div class="job-meta">
+                <div class="job-tags">
+                  <span class="job-tag">React</span>
+                  <span class="job-tag">Tailwind</span>
+                  <span class="job-tag">Figma</span>
+                </div>
+                <div>Posted 2 hours ago • Remote</div>
+              </div>
+            </article>
+
+            <article class="job">
+              <div class="job-header">
+                <div class="job-title">Full-stack dev for MVP web app</div>
+                <div class="job-rate">Fixed price • $1k–$2k</div>
+              </div>
+              <div class="job-body">
+                Early-stage startup needs an MVP built using Node.js and a modern front-end framework.
+                Experience shipping SaaS products is a plus.
+              </div>
+              <div class="job-meta">
+                <div class="job-tags">
+                  <span class="job-tag">Node.js</span>
+                  <span class="job-tag">Vue or React</span>
+                  <span class="job-tag">PostgreSQL</span>
+                </div>
+                <div>Posted 5 hours ago • Worldwide</div>
+              </div>
+            </article>
+
+            <article class="job">
+              <div class="job-header">
+                <div class="job-title">UI designer for freelance marketplace dashboard</div>
+                <div class="job-rate">$25–$40/hr</div>
+              </div>
+              <div class="job-body">
+                Help us refine our dashboard UX for a freelance marketplace, including job feed,
+                proposals, and contracts pages.
+              </div>
+              <div class="job-meta">
+                <div class="job-tags">
+                  <span class="job-tag">UI/UX</span>
+                  <span class="job-tag">Design Systems</span>
+                  <span class="job-tag">Prototyping</span>
+                </div>
+                <div>Posted 1 day ago • Europe</div>
+              </div>
+            </article>
+          </div>
+        </div>
+
+        <!-- RIGHT: PROFILE SNAPSHOT -->
+        <div class="card">
+          <div class="card-header">
+            <div>
+              <div class="card-title">Profile snapshot</div>
+              <div class="card-subtitle">Improve your visibility to get more invites</div>
+            </div>
+          </div>
+
+          <div class="stat-row">
+            <span class="stat-label">Profile completeness</span>
+            <span class="stat-value">72%</span>
+          </div>
+          <div class="progress-bar">
+            <div class="progress-bar-inner"></div>
+          </div>
+
+          <div class="stat-row">
+            <span class="stat-label">Job success score</span>
+            <span class="stat-value">Top Rated</span>
+          </div>
+
+          <div class="stat-row">
+            <span class="stat-label">Weekly availability</span>
+            <span class="stat-value">20 hrs/week</span>
+          </div>
+
+          <ul class="small-list">
+            <li>Add a portfolio project to reach 80% completeness.</li>
+            <li>Update your hourly rate to match market averages.</li>
+            <li>Save job searches to get better recommendations.</li>
+          </ul>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <script>
+    const auth = document.getElementById("auth");
+    const dashboard = document.getElementById("dashboard");
+    const loginForm = document.getElementById("loginForm");
+    const userNameSpan = document.getElementById("userName");
+    const profileName = document.getElementById("profileName");
+    const avatarInitial = document.getElementById("avatarInitial");
+    const logoutBtn = document.getElementById("logoutBtn");
+
+    loginForm.addEventListener("submit", function (e) {
+      e.preventDefault();
+
+      const email = document.getElementById("email").value.trim();
+      const nameFromEmail = email.split("@")[0] || "Freelancer";
+      const displayName =
+        nameFromEmail.charAt(0).toUpperCase() + nameFromEmail.slice(1);
+
+      userNameSpan.textContent = displayName;
+      profileName.textContent = displayName;
+      avatarInitial.textContent = displayName.charAt(0).toUpperCase();
+
+      auth.classList.add("hidden");
+      dashboard.classList.remove("hidden");
+    });
+
+    logoutBtn.addEventListener("click", function () {
+      dashboard.classList.add("hidden");
+      auth.classList.remove("hidden");
+      loginForm.reset();
+    });
+  </script>
+</body>
+</html>
